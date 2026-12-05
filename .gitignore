@@ -1,0 +1,22 @@
+.DS_Store
+
+# Carpetas que Unity regenera
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+
+# Archivos de IDE
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.slnx
+
+# Build, entrega y capturas de prueba (el build y los zips van en el Release de GitHub)
+/Build/
+/Entrega/
+/Pruebas/
+__pycache__/

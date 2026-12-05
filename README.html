@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Recuperar y Escapar — README</title>
+<style>
+  @page { size: Letter; margin: 10mm 12mm; }
+  body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 8.7pt; line-height: 1.25; color: #1d2330; margin: 0; }
+  h1 { font-size: 16pt; margin: 0 0 1mm; color: #1f5f3a; }
+  .sub { color: #555; margin-bottom: 2.5mm; }
+  h2 { font-size: 10.6pt; margin: 3.2mm 0 1.2mm; color: #1f5f3a; border-bottom: 1px solid #cfe3d6; padding-bottom: 0.6mm; }
+  p { margin: 0 0 1.4mm; }
+  ul { margin: 0 0 1.4mm; padding-left: 5mm; }
+  li { margin: 0 0 0.5mm; }
+  table { border-collapse: collapse; width: 100%; margin: 0.5mm 0 1.5mm; font-size: 7.9pt; }
+  th, td { border: 1px solid #c9d2dc; padding: 0.9mm 1.3mm; vertical-align: top; text-align: left; }
+  th { background: #eef4f0; }
+  code { font-family: Menlo, monospace; font-size: 8pt; background: #f2f4f7; padding: 0 0.6mm; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .salto { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<h1>Recuperar y Escapar — Los cristales de Nova</h1>
+<div class="sub"><b>Autor:</b> Fernando Guerra · <b>Versión del juego:</b> 1.0 · <b>Motor:</b> Unity <b>6000.6.0f1</b> (Unity 6), plantilla 2D integrada (Built-in) · <b>Build:</b> macOS (Apple Silicon e Intel)</div>
+
+<h2>Objetivo</h2>
+<p>Juego de plataformas 2D breve (3 niveles, una partida de pocos minutos). Nova, una astronauta varada, debe <b>recuperar los 3 cristales de energía</b> de cada nivel. Al reunirlos se quita el candado de la <b>puerta de salida</b> y aparece una bandera; al cruzarla pasa al siguiente nivel (Pradera → Desierto → Nieve). Al salir del nivel 3 se gana. Hay púas, robots que patrullan (se pueden aplastar cayéndoles encima) y robots taladro que disparan bolas de púas. Se empieza con 3 vidas; al perder una, el nivel actual vuelve a empezar con sus cristales; sin vidas se pierde la partida.</p>
+
+<div class="dos">
+<div>
+<h2>Controles</h2>
+<ul>
+  <li><b>Moverse:</b> A / D o flechas izquierda y derecha</li>
+  <li><b>Saltar:</b> Espacio, W o flecha arriba</li>
+  <li><b>Menú de inicio:</b> Enter = Jugar; botones Créditos y Salir</li>
+  <li><b>Victoria / Derrota:</b> R o Enter = jugar de nuevo; Esc = menú</li>
+  <li><b>Durante la partida:</b> Esc vuelve al menú</li>
+</ul>
+</div>
+<div>
+<h2>Cómo abrir el build</h2>
+<p>Descomprimir <code>Guerra_Fernando_Build.zip</code> y abrir <code>RecuperarYEscapar.app</code> (ventana de 1280×720, redimensionable). La app no está firmada con un certificado de Apple: si macOS la bloquea, hacer clic derecho sobre la app → <b>Abrir</b> → Abrir, o en Terminal: <code>xattr -dr com.apple.quarantine RecuperarYEscapar.app</code>.</p>
+</div>
+</div>
+
+<h2>Cómo abrir el proyecto</h2>
+<p>Descomprimir <code>Guerra_Fernando_Proyecto.zip</code> (contiene <code>Assets</code> con sus <code>.meta</code>, <code>Packages</code> y <code>ProjectSettings</code>; se excluyeron <code>Library</code> y <code>Temp</code>, que Unity regenera). En Unity Hub: <b>Add → Add project from disk</b>, elegir la carpeta y abrir con <b>Unity 6000.6.0f1</b>. La primera apertura reimporta los recursos (1–2 min). Escena inicial: <code>Assets/Escenas/Inicio.unity</code>; luego Play. Para compilar: File → Build Profiles (macOS) o el menú <b>Recuperar y Escapar → Compilar build macOS</b>.</p>
+
+<h2>Organización y scripts (Assets/Scripts)</h2>
+<table>
+  <tr><th>Script</th><th>Función</th></tr>
+  <tr><td><code>Cristal.cs</code></td><td><b>Recolección.</b> <code>OnTriggerEnter2D</code>: marca <code>recogido</code> (cuenta una vez), avisa a GestorNivel, instancia el destello y se desactiva.</td></tr>
+  <tr><td><code>GestorNivel.cs</code></td><td>Cuenta cristales del nivel y publica los eventos <code>ProgresoCambiado</code> (HUD) y <code>SalidaHabilitada</code> (Puerta).</td></tr>
+  <tr><td><code>Puerta.cs</code></td><td>Salida condicionada: cerrada informa cuántos faltan; abierta lleva al siguiente nivel.</td></tr>
+  <tr><td><code>Lanzador.cs</code> / <code>Proyectil.cs</code></td><td><b>Instanciación.</b> <code>Instantiate(prefabProyectil)</code> crea bolas de púas (prefab <code>BolaPinchos</code>) que se autodestruyen. <code>Cristal</code> también instancia el prefab <code>Destello</code>.</td></tr>
+  <tr><td><code>GestorPartida.cs</code></td><td>Vidas, nivel, tiempo y sonidos; singleton con <code>DontDestroyOnLoad</code> sin duplicados. <b>Reinicio:</b> <code>ReiniciarPartida()</code>. Impide dos cambios de escena simultáneos.</td></tr>
+  <tr><td><code>Jugador.cs</code>, <code>Peligro.cs</code>, <code>EnemigoPatrulla.cs</code></td><td>Movimiento con <code>Rigidbody2D</code> + <code>CapsuleCollider2D</code>; daño por trigger/colisión; patrulla cinemática.</td></tr>
+  <tr><td><code>HUD.cs</code>, <code>MenuInicio.cs</code>, <code>PantallaFinal.cs</code>, <code>CamaraSeguimiento.cs</code></td><td>Interfaz (eventos OnClick de UI), pantallas de inicio/victoria/derrota y cámara con parallax.</td></tr>
+</table>
+<p>Escenas: <code>Inicio</code>, <code>Nivel1</code>–<code>Nivel3</code>, <code>Victoria</code>, <code>Derrota</code>. Cada nivel tiene un <b>Grid con cuatro Tilemaps</b> (Suelo con <code>TilemapCollider2D</code> + <code>CompositeCollider2D</code>; Plataformas de un sentido con <code>PlatformEffector2D</code>; Peligros con trigger; Decoración). Prefabs en <code>Assets/Prefabs</code>. Los mapas están en <code>Assets/Niveles/*.txt</code> y el script de Editor <code>ConstructorProyecto.cs</code> arma con ellos escenas, Tiles y prefabs. <code>Scripts/Pruebas/PilotoPrueba.cs</code> es una prueba automática que solo se activa con el argumento <code>-prueba</code>.</p>
+
+<h2>Créditos y licencias (registro de recursos)</h2>
+<table>
+  <tr><th>Recurso</th><th>Autor</th><th>URL</th><th>Licencia / versión</th><th>Archivos usados y cambios</th></tr>
+  <tr><td>Pixel Platformer</td><td>Kenney</td><td>kenney.nl/assets/pixel-platformer</td><td>CC0 1.0 · v1.2</td><td>Tiles de suelo, plataformas, púas, puerta, candado, bandera, cristal, corazones, plantas, carteles; personajes (astronauta, robots, bola de púas); fondos. Sin modificar el dibujo: solo importación (18 px por unidad, filtro Point) y color de la puerta abierta/HUD por código.</td></tr>
+  <tr><td>Interface Sounds</td><td>Kenney</td><td>kenney.nl/assets/interface-sounds</td><td>CC0 1.0 · v1.0</td><td>confirmation_001/002/004, maximize_006, error_004, click_002, glitch_002. Renombrados (recoger, puerta_abierta, etc.); sin editar el audio.</td></tr>
+  <tr><td>Impact Sounds</td><td>Kenney</td><td>kenney.nl/assets/impact-sounds</td><td>CC0 1.0 · v1.0</td><td>impactPunch_heavy_000 (daño), impactSoft_medium_000 (salto), impactMining_000 (disparo), impactTin_medium_000 (pisar). Renombrados.</td></tr>
+  <tr><td>Kenney Fonts</td><td>Kenney</td><td>kenney.nl/assets/kenney-fonts</td><td>CC0 1.0</td><td>Kenney Future.ttf (textos del juego). Sin cambios.</td></tr>
+</table>
+<p>Los textos de licencia originales están en <code>Assets/Licencias/</code> y los créditos también se ven en el juego (botón <b>Créditos</b>). Programación, diseño de niveles y escenario: Fernando Guerra. No se usó arte ni audio generado por código.</p>
+<p><b>Documentación consultada:</b> Manual de Unity 6 (Tilemap, <code>CompositeCollider2D</code>, <code>PlatformEffector2D</code>, ajustes de importación de sprites: Pixels Per Unit y Sprite Mode) y la referencia de scripting de <code>Rigidbody2D.linearVelocity</code>, <code>OnTriggerEnter2D</code> y <code>SceneManager</code>. Se adaptaron al juego: la detección de suelo usa la normal del contacto en <code>OnCollisionStay2D</code> en vez de capas.</p>
+
+<h2>Pruebas realizadas</h2>
+<p>Pruebas hechas sobre el <b>build de macOS fuera del Editor</b> con la prueba automática (<code>-prueba</code>), que juega con entrada simulada de teclado (moverse y saltar, sin teletransportar) y escribe cada verificación en el log. Resultado final: 3 corridas seguidas (2 con ventana real y 1 sin pantalla) con <b>47 verificaciones, 0 fallas y 0 errores en la Console</b>.</p>
+<table>
+  <tr><th>#</th><th>Prueba y pasos</th><th>Resultado esperado</th><th>Resultado obtenido</th><th>Corrección</th></tr>
+  <tr><td>1</td><td>Intentar salir con objetos pendientes: en el Nivel 1 ir directo a la puerta.</td><td>La salida sigue bloqueada y el HUD indica cuántos faltan.</td><td>OK: “Salida bloqueada: faltan 2 cristales”, sonido de error, el nivel continúa.</td><td>—</td></tr>
+  <tr><td>2</td><td>Recoger los tres cristales en cada nivel.</td><td>Cada uno suma 1 una sola vez (1/3, 2/3, 3/3) y al tercero se abre la salida.</td><td>OK en los 3 niveles: contador sin dobles conteos, candado desaparece, aparece la bandera.</td><td>—</td></tr>
+  <tr><td>3</td><td>Completar los 3 niveles y llegar a Victoria.</td><td>Victoria con tiempo y vidas; nunca victoria y derrota a la vez.</td><td>OK. En una corrida temprana se registró una victoria con 0 vidas.</td><td>Se agregó en <code>GestorPartida</code> un bloqueo de transición (<code>cambiandoEscena</code>): solo un cambio de escena a la vez.</td></tr>
+  <tr><td>4</td><td>Ganar y repetir (“Jugar de nuevo”).</td><td>Nivel 1, 3 vidas, 0/3, tiempo 0, sin gestores, puertas ni jugadores duplicados.</td><td>OK (1 solo <code>GestorPartida</code>, 3 cristales activos).</td><td>—</td></tr>
+  <tr><td>5</td><td>Recoger 2 cristales en el Nivel 1, tocar púas 3 veces y repetir.</td><td>Cada vida perdida repite el nivel en 0/3; sin vidas aparece Derrota; reiniciar deja todo como al inicio.</td><td>OK: 2 → 1 → 0 vidas, pantalla “Sin vidas”, reinicio en Nivel 1 con 3 vidas y 0/3.</td><td>—</td></tr>
+  <tr><td>6</td><td>Recorrer cada nivel con el piloto y revisar dónde pierde vidas (log <code>[juego]</code>).</td><td>Todos los saltos necesarios son posibles y justos.</td><td>Se encontraron 4 trampas injustas: al bajar de la plataforma del Nivel 1 se caía al foso; el escalón del Nivel 2 era tan corto que el salto terminaba en las púas; en el Nivel 3 el aterrizaje caía sobre púas; el lanzador disparaba por la espalda.</td><td>Se movieron plataformas y púas, se alargó el escalón, se unieron las plataformas sobre el campo de púas y el lanzador solo dispara hacia delante.</td></tr>
+  <tr><td>7</td><td>Abrir el build desde la carpeta de entrega: descomprimir los zips en otra carpeta y ejecutar.</td><td>El juego inicia y se completa una partida fuera del Editor.</td><td>OK: en una carpeta nueva el build descomprimido completó la prueba (victoria, derrota y reinicio; 0 errores) y el proyecto descomprimido abrió en Unity 6000.6.0f1 sin errores de compilación.</td><td>—</td></tr>
+</table>
+
+<h2>Problemas conocidos</h2>
+<ul>
+  <li>La app no está firmada ni notarizada por Apple: la primera vez macOS puede pedir abrirla con clic derecho → Abrir (ver “Cómo abrir el build”).</li>
+  <li>El build es universal (Apple Silicon e Intel). Unity 6.6 avisa al compilar que el soporte Intel está obsoleto; hoy funciona.</li>
+  <li>La tipografía Kenney Future solo tiene mayúsculas, por eso todos los textos se ven en mayúsculas.</li>
+  <li>Al perder una vida se repite el nivel completo (los cristales de ese nivel vuelven a 0/3): es una decisión de diseño.</li>
+  <li>Duración: la prueba automática, que no duda ni explora, completa los 3 niveles en 1:02–1:30 de tiempo de juego; una persona que juega por primera vez (explorando y perdiendo vidas) tarda más. El tiempo de cada partida se muestra en el HUD y en la pantalla de victoria.</li>
+  <li><code>PilotoPrueba.cs</code> va incluido en el build, pero no hace nada si el juego no se abre con <code>-prueba</code>.</li>
+</ul>
+
+</body>
+</html>
